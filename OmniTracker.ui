@@ -1572,9 +1572,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>249</y>
+        <y>150</y>
         <width>165</width>
-        <height>131</height>
+        <height>201</height>
        </rect>
       </property>
      </widget>
@@ -1880,7 +1880,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <property name="geometry">
       <rect>
        <x>456</x>
-       <y>530</y>
+       <y>580</y>
        <width>131</width>
        <height>20</height>
       </rect>
@@ -1918,39 +1918,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
      </property>
      <property name="text">
       <string>Окно &quot;+&quot;</string>
-     </property>
-    </widget>
-    <widget class="QLabel" name="label_26">
-     <property name="geometry">
-      <rect>
-       <x>470</x>
-       <y>560</y>
-       <width>111</width>
-       <height>20</height>
-      </rect>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>Сортировать по:</string>
-     </property>
-    </widget>
-    <widget class="QComboBox" name="sort_by_diary">
-     <property name="geometry">
-      <rect>
-       <x>456</x>
-       <y>584</y>
-       <width>131</width>
-       <height>22</height>
-      </rect>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
      </property>
     </widget>
     <widget class="QGroupBox" name="groupBox">
@@ -2046,9 +2013,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>220</y>
+        <y>150</y>
         <width>165</width>
-        <height>131</height>
+        <height>201</height>
        </rect>
       </property>
      </widget>
@@ -2301,9 +2268,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>249</y>
+        <y>150</y>
         <width>165</width>
-        <height>131</height>
+        <height>201</height>
        </rect>
       </property>
      </widget>
@@ -2311,9 +2278,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <widget class="QPushButton" name="pushButton_11">
      <property name="geometry">
       <rect>
-       <x>697</x>
+       <x>699</x>
        <y>0</y>
-       <width>94</width>
+       <width>92</width>
        <height>61</height>
       </rect>
      </property>
@@ -2324,7 +2291,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <widget class="QPushButton" name="normal_to_plus_schedule">
      <property name="geometry">
       <rect>
-       <x>607</x>
+       <x>610</x>
        <y>20</y>
        <width>93</width>
        <height>41</height>
@@ -2398,13 +2365,13 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <zorder>label_20</zorder>
     <zorder>listView_11</zorder>
     <zorder>exsisting_tasks_4</zorder>
-    <zorder>pushButton_11</zorder>
     <zorder>normal_to_plus_schedule</zorder>
     <zorder>calendarWidget_2</zorder>
     <zorder>tasks_schedule</zorder>
     <zorder>sort_by_schedule</zorder>
     <zorder>show_all_tasks_schedule</zorder>
     <zorder>label_15</zorder>
+    <zorder>pushButton_11</zorder>
    </widget>
    <widget class="QGroupBox" name="settings_crits">
     <property name="geometry">
@@ -2800,7 +2767,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <property name="geometry">
      <rect>
       <x>0</x>
-      <y>0</y>
+      <y>80</y>
       <width>331</width>
       <height>21</height>
      </rect>

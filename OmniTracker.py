@@ -9,11 +9,6 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 
 
-# TODO: расширить настройки: добавить возможность стирать информацию о днях в графике и экспортировать/импортировать
-#  данные с графиков
-
-# TODO: добавить возможность сортировки заданий (и ещё вывод заданий в планировщике обычном окне)
-
 # TODO: сделать так, чтобы можно было отключить рандомизацию цитат
 
 # TODO: начать запрашивать разрешение у пользователя когда он выполняет задание
@@ -45,7 +40,6 @@ class OmniTracker(QMainWindow):
         self.con = sqlite3.connect('tasks.sql')
         self.cur = self.con.cursor()  # курсор
         self.current_settings = self.cur.execute('SELECT * FROM settings').fetchone()
-        self.ctrl_c_task = tuple()
         self.todo_plus.hide()
         self.diary_plus.hide()
         self.schedule_plus.hide()
@@ -65,6 +59,24 @@ class OmniTracker(QMainWindow):
 
         for i, crit in enumerate(self.crits):
             crit.hide()
+
+        crits = self.cur.execute("SELECT name FROM criterions").fetchall()
+        self.crit_dict = {'Имя': 'name'}
+        self.sort_by_todo.addItem('Имя')
+
+        for num, crit in enumerate(crits):
+            self.crit_dict[' '.join(crit)] = f'crit{num + 1}'
+            self.sort_by_todo.addItem(*crit)
+
+        self.sort_by_schedule.addItem('Имя')
+        for num, crit in enumerate(crits):
+            self.crit_dict[' '.join(crit)] = f'crit{num + 1}'
+            self.sort_by_schedule.addItem(*crit)
+        self.crit_dict['Сумма критериев'] = 'summa'
+        self.sort_by_todo.addItem('Сумма критериев')
+        self.sort_by_schedule.addItem('Сумма критериев')
+
+        print(self.crit_dict)
 
         # -------------Привязка меню---------------
         self.menu.aboutToShow.connect(lambda: self.menu_clicked('g'))
@@ -114,6 +126,7 @@ class OmniTracker(QMainWindow):
         self.cb_schedule.stateChanged.connect(lambda: self.show_tasks('sch'))
         self.calendarWidget.clicked.connect(lambda: self.show_tasks('sch'))
         self.calendarWidget_2.clicked.connect(lambda: self.show_tasks('sch2'))
+        self.show_all_tasks_schedule.stateChanged.connect(lambda: self.show_tasks('sch2'))
 
         self.delbtn_todo.clicked.connect(lambda: self.delete_tasks('t'))  # для удаления задач
         self.delbtn_todo_2.clicked.connect(lambda: self.delete_tasks('t2'))
@@ -158,6 +171,9 @@ class OmniTracker(QMainWindow):
         self.tasks_schedule.itemClicked.connect(lambda: self.show_crits('sch2'))
         self.criterions_redact.itemClicked.connect(lambda: self.fill_or_defill_lineedits_settings(1, 1))
         self.quotes_redact.itemClicked.connect(lambda: self.fill_or_defill_lineedits_settings(1, 0))
+
+        self.sort_by_todo.currentTextChanged.connect(lambda: self.show_tasks('t2'))
+        self.sort_by_schedule.currentTextChanged.connect(lambda: self.show_tasks('sch2'))
         # --------------------------Графики---------------------------------------
 
         if self.current_settings[2]:  # проверка на то, что графики включены
@@ -184,6 +200,7 @@ class OmniTracker(QMainWindow):
         self.cb_schedule.setChecked(False)
         self.cb_diary.setChecked(False)
         self.show_all_tasks_diary.setChecked(False)
+        self.show_all_tasks_schedule.setChecked(False)
 
         self.exist_tasks_todo.clear()
         self.exist_tasks_diary.clear()
@@ -344,6 +361,8 @@ class OmniTracker(QMainWindow):
         self.name_todo.clear()
         for crit in self.crits:
             crit.clear()
+        if self.cb_todo.isChecked():
+            self.show_tasks('t')
 
     def diary_add(self):
         """Добавить задачу в ежедневник"""
@@ -446,14 +465,18 @@ class OmniTracker(QMainWindow):
         for crit in self.crits:
             crit.clear()
         self.timeEdit.setTime(QTime(0, 0))
+        if self.cb_todo.isChecked():
+            self.show_tasks('sch')
 
     # ------------------------------Показать задачи/критерии----------------------------------------------------
 
     def show_tasks(self, tool_type):
         """Показать уже существующие задачи с их критериями"""
         if 't' in tool_type:  # если выбран задачник
-            rdr_todo = self.cur.execute('''SELECT name, summa FROM todo''').fetchall()
-
+            choise = self.crit_dict[self.sort_by_todo.currentText()]
+            rdr_todo = self.cur.execute(f'''SELECT name, summa FROM todo ORDER BY {choise} DESC''').fetchall() \
+                if choise != 'name' else self.cur.execute(f'''SELECT name, summa FROM todo 
+                                                                        ORDER BY {choise}''').fetchall()
             if tool_type == 't':
                 if self.cb_todo.isChecked():
                     self.exist_tasks_todo.clear()
@@ -475,8 +498,8 @@ class OmniTracker(QMainWindow):
                     self.tasks_todo.addItem(f'{name} ({summa})')
 
         elif 'd' in tool_type:  # если выбран ежедневник
-            rdr_diary = self.cur.execute('''SELECT name, date_of_complete, days_of_week FROM diary''').fetchall()
-
+            rdr_diary = self.cur.execute('''SELECT name, date_of_complete, days_of_week FROM diary
+                                                                                        ORDER BY name DESC''').fetchall()
             if tool_type == 'd':  # если это "+"
                 if self.cb_diary.isChecked():
                     self.exist_tasks_diary.clear()
@@ -522,7 +545,10 @@ class OmniTracker(QMainWindow):
                     self.show_tasks('d2')
 
         elif 'sch' in tool_type:  # если это планировщик
-            rdr_schedule = self.cur.execute('''SELECT name, time, date, summa FROM schedule''').fetchall()
+            choise = self.crit_dict[self.sort_by_schedule.currentText()]
+            rdr_schedule = self.cur.execute(f'''SELECT name, time, date, summa FROM schedule 
+                    ORDER BY {choise} DESC''').fetchall() if choise != 'name' \
+            else self.cur.execute(f'''SELECT name, time, date, summa FROM schedule ORDER BY {choise}''').fetchall()
 
             if tool_type == 'sch':  # если это окно "+"
                 if self.cb_schedule.isChecked():
@@ -542,12 +568,20 @@ class OmniTracker(QMainWindow):
             elif tool_type == 'sch2':  # если это обычное окно
                 self.tasks_schedule.clear()
                 selected = self.calendarWidget_2.selectedDate()
-                for task in rdr_schedule:
-                    if QDate.fromString(task[2], 'dd-MM-yyyy') == selected:
+                if not self.show_all_tasks_schedule.isChecked():
+                    for task in rdr_schedule:
+                        if QDate.fromString(task[2], 'dd-MM-yyyy') == selected:
+                            name = ''.join(task[0])
+                            time = ''.join(task[1])
+                            summa = ''.join(str(task[3]))
+                            self.tasks_schedule.addItem(f'{name} ({summa})\n{time}')
+                else:
+                    for task in rdr_schedule:
                         name = ''.join(task[0])
                         time = ''.join(task[1])
                         summa = ''.join(str(task[3]))
                         self.tasks_schedule.addItem(f'{name} ({summa})\n{time}')
+
 
     def show_crits(self, tool_type: str):
         """Показывает критерии (для задачника и планировщика) и дни (для ежедневника)"""
@@ -602,8 +636,8 @@ class OmniTracker(QMainWindow):
                         i.clear()
                     self.crits_todo.clear()
                     return
-                task_name = ''.join(self.exist_tasks_todo.currentItem().text().split()[:-1]) if 't' == tool_type \
-                    else ''.join(self.tasks_todo.currentItem().text().split()[:-1])  # берём имя задачи
+                task_name = ' '.join(self.exist_tasks_todo.currentItem().text().split()[:-1]) if 't' == tool_type \
+                    else ' '.join(self.tasks_todo.currentItem().text().split()[:-1])  # берём имя задачи
                 tasks_crits = self.cur.execute(
                     """SELECT crit1, crit2, crit3, crit4, crit5 FROM todo WHERE name = ?""", (task_name,)).fetchone()
                 if tool_type == 't':
@@ -666,6 +700,7 @@ class OmniTracker(QMainWindow):
             self.calendarWidget.setDateTextFormat(qdate, fmt)
             self.calendarWidget_2.setDateTextFormat(qdate, fmt)
 
+
     # ---------------------------------------Работа с задачами---------------------------------------
 
     def delete_tasks(self, tool_type):
@@ -678,12 +713,12 @@ class OmniTracker(QMainWindow):
                 return
             task_name = ' '.join(task.text().split()[:-1])
             reply = QMessageBox.question(self, 'Удаление',
-                                         f'Вы точно хотите удалить задачу {task_name.text()}?',
+                                         f'Вы точно хотите удалить задачу {task_name}?',
                                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if reply != QMessageBox.StandardButton.Yes:
                 return
             self.status.setText(f'Задача {task_name} удалена!')
-            self.cur.execute("""DELETE FROM todo WHERE name = ?""", (task_name.text(),))
+            self.cur.execute("""DELETE FROM todo WHERE name = ?""", (task_name,))
             self.con.commit()
 
             if tool_type == 't':
@@ -752,7 +787,7 @@ class OmniTracker(QMainWindow):
         if 't' in tool_type:
             self.open('t')
             self.name_todo.setText(task)
-            task_name = task.split()[:-1]
+            task_name = ' '.join(task.split()[:-1])
             rdr = self.cur.execute("""SELECT name, crit1, crit2, crit3, crit4, crit5 FROM todo
                                     WHERE name = ?""", (task_name,)).fetchone()
             for crit, num in zip(self.crits, rdr[1:]):
@@ -872,7 +907,7 @@ class OmniTracker(QMainWindow):
                 self.cur.execute("""DELETE FROM schedule WHERE name = ?""", (task_name,))
                 self.update_graph()
             else:
-                QMessageBox.information(self, 'Выполнение', "Задача {task_name} выполнена!")
+                QMessageBox.information(self, 'Выполнение', f"Задача {task_name} выполнена!")
                 self.cur.execute("""DELETE FROM schedule WHERE name = ?""", (task_name,))
 
             self.con.commit()
