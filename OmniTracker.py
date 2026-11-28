@@ -9,9 +9,7 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 
 
-# TODO: сделать так, чтобы можно было отключить рандомизацию цитат
-
-# TODO: начать запрашивать разрешение у пользователя когда он выполняет задание
+# TODO: переделать некоторые QLineEdit на QPlainText
 
 # TODO: добавить описания
 
@@ -76,7 +74,6 @@ class OmniTracker(QMainWindow):
         self.sort_by_todo.addItem('Сумма критериев')
         self.sort_by_schedule.addItem('Сумма критериев')
 
-        print(self.crit_dict)
 
         # -------------Привязка меню---------------
         self.menu.aboutToShow.connect(lambda: self.menu_clicked('g'))
@@ -293,7 +290,7 @@ class OmniTracker(QMainWindow):
                 quotes = self.cur.execute("SELECT * FROM phylosophy").fetchall()
                 for i, q in enumerate(quotes):
                     qq = ' '.join(q)
-                    self.quotes_redact.addItem(f'{i + 1}. {str(qq)[:23]}...')
+                    self.quotes_redact.addItem(f'{i + 1}. {str(qq)[:32]}...')
             case 'p':
                 self.open('g')
                 if not self.is_plus_ready:

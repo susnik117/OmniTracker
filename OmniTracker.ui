@@ -1399,35 +1399,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
        <widget class="QCheckBox" name="is_graph_on">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <pointsize>11</pointsize>
          </font>
         </property>
         <property name="text">
          <string>Включить график (Чтобы изменения вступили в силу, необходимо перезапустить OmniTracker)</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="pushButton_2">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
-        <property name="text">
-         <string>Экспортировать результаты графика</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="pushButton_4">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
-        <property name="text">
-         <string>Импортировать результаты графика</string>
         </property>
        </widget>
       </item>
