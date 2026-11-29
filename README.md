@@ -34,4 +34,4 @@ OmniTracker/
 - OmniTracker.exe      # exe-шник, исполняемый файл
 - tasks.sql            # SQL-скрипт для базы данных
 - requirements.txt     # Зависимости проекта
-   README.md
+- README.md
