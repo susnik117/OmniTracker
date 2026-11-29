@@ -947,9 +947,9 @@ class OmniTracker(QMainWindow):
 
                 # Проверяем, назначена ли задача на прошлое
                 if task_date.isValid() and task_date < QDate.currentDate():
-                    QMessageBox.information(self, 'Выполнение', 'Задача просрочила свой дедлайн.'
-                                                                ' За неё вы получили вдвое меньше очков')
-                    schedule_points /= 2
+                    schedule_points //= 2
+                    QMessageBox.information(self, 'Выполнение', f'Задача просрочила свой дедлайн.'
+                                                        f' За неё вы получили вдвое меньше очков: {schedule_points}')
                 days = self.cur.execute("SELECT date FROM results").fetchall()
                 in_results = False
                 for i in days:
