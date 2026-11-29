@@ -9,12 +9,6 @@ from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 
 
-# TODO: добавить описания
-
-# TODO: добавить README
-
-# TODO: добавить exe-шник и requirments.txt
-
 class OmniTracker(QMainWindow):
     """Класс, выполняющий функционал приложения"""
 
@@ -67,7 +61,6 @@ class OmniTracker(QMainWindow):
             self.name_todo.resize(321, 31)
             self.description_todo.resize(321, 191)
 
-
         self.crits = [self.criterion1, self.criterion2, self.criterion3, self.criterion4, self.criterion5]  # список
         # всех полей для критериев
 
@@ -98,7 +91,6 @@ class OmniTracker(QMainWindow):
         self.diarybtn_schedule_2.clicked.connect(lambda: self.open('d2'))
         self.schedulebtn_todo_2.clicked.connect(lambda: self.open('sch2'))
         self.schedulebtn_diary_3.clicked.connect(lambda: self.open('sch2'))
-
 
         self.plus_to_normal_todo.clicked.connect(lambda: self.open('t2'))  # для перемещения между окнами "+" и обычным
         self.plus_to_normal_diary.clicked.connect(lambda: self.open('d2'))
@@ -188,7 +180,6 @@ class OmniTracker(QMainWindow):
             self.today_list.resize(525, 430)
             self.label_5.move(self.label_5.x() - 243, self.label_5.y())
             self.date.move(self.date.x() - 243, self.date.y())
-
 
     # =========================== ФУНКЦИИ ==========================================
 
@@ -345,7 +336,7 @@ class OmniTracker(QMainWindow):
                 for value, (min_value, max_value) in zip(values, crits):
                     if value != 0 and not min_value <= value <= max_value:
                         QMessageBox.warning(self, 'Ошибка ввода', f'В критерии нужно вводить цифры в промежутке '
-                            f'от {min_value + 1} до {max_value}!')
+                                                                  f'от {min_value + 1} до {max_value}!')
                         return
                 if all(not x for x in values):
                     QMessageBox.warning(
@@ -358,7 +349,7 @@ class OmniTracker(QMainWindow):
                 summa = sum(values)
                 self.cur.execute("""INSERT INTO todo(name, crit1, crit2, crit3, crit4, crit5, summa, description)
             VALUES(?, ?, ?, ?, ?, ?, ?, ?)""",
- (self.name_todo.text(), fnum, snum, tnum, frnum, fvnum, summa, descr))
+                                 (self.name_todo.text(), fnum, snum, tnum, frnum, fvnum, summa, descr))
             else:
                 self.cur.execute("""INSERT INTO todo(name, description) VALUES(?, ?)""",
                                  (self.name_todo.text(), descr))
@@ -373,10 +364,10 @@ class OmniTracker(QMainWindow):
                     return
                 self.cur.execute("""UPDATE todo 
                 SET crit1 = ?, crit2 = ?, crit3 = ?, crit4 = ?, crit5 = ?, summa = ?, description = ? WHERE name = ?""",
-        (fnum, snum, tnum, frnum, fvnum, summa, descr, self.name_todo.text()))
+                                 (fnum, snum, tnum, frnum, fvnum, summa, descr, self.name_todo.text()))
             else:
                 self.cur.execute("""UPDATE todo SET description = ? WHERE name = ?""",
-                         (descr, self.name_todo.text()))
+                                 (descr, self.name_todo.text()))
         except ValueError:
             QMessageBox.warning(self, 'Ошибка ввода', 'Критерии должны содержать целые числа!')
             return
@@ -453,7 +444,7 @@ class OmniTracker(QMainWindow):
                 for value, (min_value, max_value) in zip(values, crits):
                     if value != 0 and not min_value <= value <= max_value:
                         QMessageBox.warning(self, 'Ошибка ввода', f'В критерии нужно вводить цифры в промежутке '
-                            f'от {min_value + 1} до {max_value}!')
+                                                                  f'от {min_value + 1} до {max_value}!')
                         return
                 if not all(not x or str(x).isdigit() for x in [fnum, snum, tnum, frnum, fvnum]):
                     QMessageBox.warning(self, 'Ошибка ввода', 'В вводе критериев обнаружены не-цифры!')
@@ -474,10 +465,10 @@ class OmniTracker(QMainWindow):
                 self.cur.execute(
                     """INSERT INTO schedule(name, date, time, crit1, crit2, crit3, crit4, crit5, summa, description)
         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (self.name_schedule.text(), date, time,
-                                   fnum, snum, tnum, frnum, fvnum, summa, descr))
+                                                  fnum, snum, tnum, frnum, fvnum, summa, descr))
             else:
                 self.cur.execute("INSERT INTO schedule(name, date, time, description) VALUES(?, ?, ?, ?)",
-                         (self.name_schedule.text(), date, time, descr))
+                                 (self.name_schedule.text(), date, time, descr))
         except sqlite3.IntegrityError:
             if self.current_settings[0]:
                 answer = QMessageBox.question(self, 'Добавление',
@@ -488,10 +479,10 @@ class OmniTracker(QMainWindow):
                     return
                 self.cur.execute("""UPDATE schedule SET date = ?, time = ?, 
                 crit1 = ?, crit2 = ?, crit3 = ?, crit4 = ?, crit5 = ?, summa = ?, description = ? WHERE name = ?""",
- (date, time, fnum, snum, tnum, frnum, fvnum, summa, descr, self.name_schedule.text()))
+                                 (date, time, fnum, snum, tnum, frnum, fvnum, summa, descr, self.name_schedule.text()))
             else:
                 self.cur.execute("""UPDATE schedule SET date = ?, time = ?, description = ? WHERE name = ?""",
-                         (date, time, descr, self.name_schedule.text()))
+                                 (date, time, descr, self.name_schedule.text()))
         except ValueError:
             QMessageBox.warning(self, 'Ошибка ввода', 'Критерии должны содержать целые числа!')
             return
@@ -585,7 +576,7 @@ class OmniTracker(QMainWindow):
             choise = self.crit_dict[self.sort_by_schedule.currentText()]
             rdr_schedule = self.cur.execute(f'''SELECT name, time, date, summa FROM schedule 
                     ORDER BY {choise} DESC''').fetchall() if choise != 'name' \
-            else self.cur.execute(f'''SELECT name, time, date, summa FROM schedule ORDER BY {choise}''').fetchall()
+                else self.cur.execute(f'''SELECT name, time, date, summa FROM schedule ORDER BY {choise}''').fetchall()
 
             if tool_type == 'sch':  # если это окно "+"
                 if self.cb_schedule.isChecked():
@@ -619,7 +610,6 @@ class OmniTracker(QMainWindow):
                         summa = ''.join(str(task[3]))
                         self.tasks_schedule.addItem(f'{name} ({summa})\n{time}')
 
-
     def show_crits(self, tool_type: str):
         """Показывает критерии (для задачника и планировщика) и дни (для ежедневника), а также описание"""
         if 'd' in tool_type:
@@ -628,7 +618,7 @@ class OmniTracker(QMainWindow):
             task_name = self.exist_tasks_diary.currentItem().text() if 'd' == tool_type \
                 else self.tasks_diary.currentItem().text()  # берём имя задачи
             days_active = self.cur.execute("""SELECT days_of_week, description FROM diary WHERE name = ?""",
-                                                   (task_name,)).fetchone()
+                                           (task_name,)).fetchone()
             if tool_type == 'd':
                 for day in self.days:
                     day.setChecked(False)
@@ -751,7 +741,7 @@ class OmniTracker(QMainWindow):
         color = QColorDialog.getColor(QColor("gray"), self, f"Выберите цвет для {date}")
         if color.isValid():
             c = f'{color.red()}, {color.green()}, {color.blue()}'
-            row = self.cur.execute("SELECT 1 FROM results WHERE date = ?", (date, )).fetchone()
+            row = self.cur.execute("SELECT 1 FROM results WHERE date = ?", (date,)).fetchone()
             if row:
                 self.cur.execute("""UPDATE results SET color_of_day_schedule = ? WHERE date = ?""",
                                  (c, date))
@@ -897,7 +887,7 @@ class OmniTracker(QMainWindow):
             task_name = ' '.join(task.text().split()[:-1])
             if self.current_settings[0]:
                 todo_data = int(*(self.cur.execute("""SELECT summa FROM todo WHERE name = ?""",
-                                                     (task_name,)).fetchone()))
+                                                   (task_name,)).fetchone()))
                 todo_points = todo_data or 0
                 days = self.cur.execute("SELECT date FROM results").fetchall()
                 in_results = False
@@ -1113,11 +1103,11 @@ class OmniTracker(QMainWindow):
                         )
                         return
                 answer = QMessageBox.question(self, 'Изменение', f'Вы точно хотите переписать критерий {old_name}?',
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                                              QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
                 if answer != QMessageBox.StandardButton.Yes:
                     return
                 self.cur.execute('''UPDATE criterions SET name = ?, min = ?, max = ? WHERE name = ?''',
-                    (name_crit, min_crit, max_crit, old_name))
+                                 (name_crit, min_crit, max_crit, old_name))
         except ValueError:
             QMessageBox.warning(self, 'Добавление', "Заполните минимальное/максимальное значения"
                                                     " критериев натуральными цифрами!")
@@ -1154,7 +1144,7 @@ class OmniTracker(QMainWindow):
         # Позиция удаляемого критерия (от 1 до 5)
         slot = criterions_names.index(crit_name) + 1
         answer = QMessageBox.question(self, 'Удаление', f'Вы действительно хотите удалить критерий {crit_name}?',
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if answer != QMessageBox.StandardButton.Yes:
             return
         # Выполняем все изменения в одной транзакции
@@ -1277,6 +1267,7 @@ class OmniTracker(QMainWindow):
         self.open('se3')
         self.new_quote.clear()
         self.con.commit()
+
 
 if __name__ == '__main__':
     app = QApplication(argv)
