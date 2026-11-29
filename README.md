@@ -29,9 +29,9 @@ OmniTracker — настольное приложение для управле�
 ## Структура проекта
 
 OmniTracker/
-├── OmniTracker.py       # Основной код приложения
-├── OmniTracker.ui       # Файл интерфейса PyQt6
-├── OmniTracker.exe      # exe-шник, исполняемый файл
-├── tasks.sql            # SQL-скрипт для базы данных
-├── requirements.txt     # Зависимости проекта
-└── README.md
+- OmniTracker.py       # Основной код приложения
+- OmniTracker.ui       # Файл интерфейса PyQt6
+- OmniTracker.exe      # exe-шник, исполняемый файл
+- tasks.sql            # SQL-скрипт для базы данных
+- requirements.txt     # Зависимости проекта
+   README.md
