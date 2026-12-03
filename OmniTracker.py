@@ -67,6 +67,14 @@ class OmniTracker(QMainWindow):
         for i, crit in enumerate(self.crits):
             crit.hide()
 
+        self.old_task_todo = None
+        self.old_task_diary = None
+        self.old_task_schedule = None
+
+        self.description_todo_2.setReadOnly(True)
+        self.description_diary_2.setReadOnly(True)
+        self.description_schedule_2.setReadOnly(True)
+
         self.refresh_criterion_sorting()
         # -------------Привязка меню---------------
         self.menu.aboutToShow.connect(lambda: self.menu_clicked('g'))
@@ -208,9 +216,15 @@ class OmniTracker(QMainWindow):
         self.days_diary.clear()
         self.crits_schedule.clear()
 
-        self.status.clear()
+        self.description_todo_2.clear()
+        self.description_diary_2.clear()
+        self.description_schedule_2.clear()
+
         match window:
             case 'g':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.general.show()
                 self.today_list.clear()
                 self.today_list.addItem('\n\n')
@@ -238,19 +252,25 @@ class OmniTracker(QMainWindow):
             case 't':
                 self.todo.show()
                 crits_db = self.cur.execute('SELECT name FROM criterions ORDER BY id')
-
+                self.name_todo.clear()
                 self.tasks_criterions_todo.clear()
                 for i, crit in zip(crits_db, self.crits):
                     self.tasks_criterions_todo.addItem(i[0])
                     crit.show()
                     self.tasks_criterions_todo.addItem('\n')
             case 't2':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.todo_2.show()
                 self.show_tasks('t2')
             case 'd':
                 self.diary.show()
                 self.show_tasks('d')
             case 'd2':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.diary_2.show()
                 self.show_tasks('d2')
             case 'sch':
@@ -263,10 +283,16 @@ class OmniTracker(QMainWindow):
                     crit.show()
                     self.tasks_criterions_schedule.addItem('\n')
             case 'sch2':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.schedule_2.show()
                 self.apply_date_colors()
                 self.show_tasks('sch2')
             case 'se':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.settings.show()
                 self.is_crits_on.setChecked(True) if self.current_settings[0] else self.is_crits_on.setChecked(False)
                 self.redact_crits_btn.hide() if not self.is_crits_on.isChecked() else self.redact_crits_btn.show()
@@ -276,12 +302,18 @@ class OmniTracker(QMainWindow):
 
                 self.is_graph_on.setChecked(True) if self.current_settings[2] else self.is_graph_on.setChecked(False)
             case 'se2':  # редактирование критериев
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.settings_crits.show()
                 self.criterions_redact.clear()
                 crits = self.cur.execute("""SELECT * FROM criterions ORDER BY id""").fetchall()
                 for c in crits:
                     self.criterions_redact.addItem(f'{c[1]} ({int(c[2]) + 1} - {c[3]})')
             case 'se3':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.settings_quotes.show()
                 self.quotes_redact.clear()
                 quotes = self.cur.execute("SELECT * FROM phylosophy").fetchall()
@@ -289,6 +321,9 @@ class OmniTracker(QMainWindow):
                     qq = ' '.join(q)
                     self.quotes_redact.addItem(f'{i + 1}. {str(qq)[:42]}...')
             case 'p':
+                self.old_task_todo = None
+                self.old_task_diary = None
+                self.old_task_schedule = None
                 self.open('g')
                 if not self.is_plus_ready:
                     self.todo_plus.show()
@@ -345,12 +380,23 @@ class OmniTracker(QMainWindow):
                         'Хотя бы один критерий должен быть равен положительному целому значению!'
                     )
                     return
-
+                if self.old_task_todo is not None:
+                    answer = QMessageBox.question(self, 'Изменение',
+                                                 f'Вы точно хотите изменить задачу {self.old_task_todo}?',
+                                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                    if answer == QMessageBox.StandardButton.Yes:
+                        self.cur.execute('DELETE FROM todo WHERE name = ?', (self.old_task_todo,))
                 summa = sum(values)
                 self.cur.execute("""INSERT INTO todo(name, crit1, crit2, crit3, crit4, crit5, summa, description)
             VALUES(?, ?, ?, ?, ?, ?, ?, ?)""",
                                  (self.name_todo.text(), fnum, snum, tnum, frnum, fvnum, summa, descr))
             else:
+                if self.old_task_todo is not None:
+                    answer = QMessageBox.warning(self, 'Изменение',
+                                                 f'Вы точно хотите изменить задачу {self.old_task_todo}?',
+                                                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                    if answer == QMessageBox.StandardButton.Yes:
+                        self.cur.execute('DELETE FROM todo WHERE name = ?', (self.old_task_todo,))
                 self.cur.execute("""INSERT INTO todo(name, description) VALUES(?, ?)""",
                                  (self.name_todo.text(), descr))
         except sqlite3.IntegrityError:
@@ -371,9 +417,9 @@ class OmniTracker(QMainWindow):
         except ValueError:
             QMessageBox.warning(self, 'Ошибка ввода', 'Критерии должны содержать целые числа!')
             return
-        self.status.setText(f'Задача {self.name_todo.text()} добавлена!')
         self.name_todo.clear()
         self.description_todo.clear()
+        self.old_task_todo = None
         for crit in self.crits:
             crit.clear()
         if self.cb_todo.isChecked():
@@ -391,6 +437,13 @@ class OmniTracker(QMainWindow):
             return
         descr = self.description_diary.toPlainText() if self.description_diary.toPlainText() else ''
         try:
+            if self.old_task_diary is not None:
+                answer = QMessageBox.question(self, 'Изменение',
+                                             f'Вы точно хотите изменить задачу {self.old_task_diary}?',
+                                             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                if answer == QMessageBox.StandardButton.Yes:
+                    self.cur.execute('DELETE FROM diary WHERE name = ?', (self.old_task_diary,))
+
             days_active = ''.join(['1' if self.monday.isChecked() else '', '2' if self.tuesday.isChecked() else '',
                                    '3' if self.wednesday.isChecked() else '', '4' if self.thursday.isChecked() else '',
                                    '5' if self.friday.isChecked() else '', '6' if self.saturday.isChecked() else '',
@@ -408,7 +461,6 @@ class OmniTracker(QMainWindow):
                 return
             self.cur.execute("""UPDATE diary SET days_of_week = ?, description = ? WHERE name = ?""",
                              (days_active, descr, self.name_diary.text()))
-        self.status.setText(f'Задача {self.name_diary.text()} добавлена!')
         if self.cb_diary.isChecked():
             self.show_tasks('d')
         self.con.commit()
@@ -428,14 +480,30 @@ class OmniTracker(QMainWindow):
             return
         descr = self.description_schedule.toPlainText() if self.description_schedule.toPlainText() else ''
         try:
+            if self.old_task_schedule is not None:
+                answer = QMessageBox.question(self, 'Изменение',
+                                             f'Вы точно хотите изменить задачу {self.old_task_schedule}?',
+                                             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                if answer == QMessageBox.StandardButton.Yes:
+                    self.cur.execute('DELETE FROM schedule WHERE name = ?', (self.old_task_schedule,))
+
             date = self.calendarWidget.selectedDate().toString('dd-MM-yyyy')
             time = self.timeEdit.time().toString('HH:mm')
             if self.current_settings[0]:
-                fnum = int(self.criterion1.text().strip() or 0)
-                snum = int(self.criterion2.text().strip() or 0)
-                tnum = int(self.criterion3.text().strip() or 0)
-                frnum = int(self.criterion4.text().strip() or 0)
-                fvnum = int(self.criterion5.text().strip() or 0)
+                fnum = self.criterion1.text().strip() or 0
+                snum = self.criterion2.text().strip() or 0
+                tnum = self.criterion3.text().strip() or 0
+                frnum = self.criterion4.text().strip() or 0
+                fvnum = self.criterion5.text().strip() or 0
+
+                if not all(not x or str(x).isdigit() for x in [fnum, snum, tnum, frnum, fvnum]):
+                    QMessageBox.warning(self, 'Ошибка ввода', 'В вводе критериев обнаружены не-цифры!')
+                    return
+                fnum = int(fnum)
+                snum = int(snum)
+                tnum = int(tnum)
+                frnum = int(frnum)
+                fvnum = int(fvnum)
 
                 crits = self.cur.execute("""SELECT min, max FROM criterions ORDER BY id""").fetchall()
                 values = [int(widget.text().strip() or 0) for widget in self.crits[:len(crits)]]
@@ -487,7 +555,6 @@ class OmniTracker(QMainWindow):
             QMessageBox.warning(self, 'Ошибка ввода', 'Критерии должны содержать целые числа!')
             return
         self.con.commit()
-        self.status.setText(f'Задача {self.name_schedule.text()} добавлена!')
         self.name_schedule.clear()
         self.description_schedule.clear()
         for crit in self.crits:
@@ -767,7 +834,6 @@ class OmniTracker(QMainWindow):
                                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if reply != QMessageBox.StandardButton.Yes:
                 return
-            self.status.setText(f'Задача {task_name} удалена!')
             self.cur.execute("""DELETE FROM todo WHERE name = ?""", (task_name,))
             self.con.commit()
 
@@ -791,7 +857,6 @@ class OmniTracker(QMainWindow):
             if reply != QMessageBox.StandardButton.Yes:
                 return
 
-            self.status.setText(f'Задача {task_name} удалена!')
             self.cur.execute("""DELETE FROM diary WHERE name = ?""", (task_name.text(),))
             self.con.commit()
 
@@ -815,7 +880,6 @@ class OmniTracker(QMainWindow):
                                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if reply != QMessageBox.StandardButton.Yes:
                 return
-            self.status.setText(f'Задача {task_name} удалена!')
             self.cur.execute("""DELETE FROM schedule WHERE name = ?""", (task_name,))
             self.con.commit()
 
@@ -837,6 +901,7 @@ class OmniTracker(QMainWindow):
         if 't' in tool_type:
             self.open('t')
             task_name = ' '.join(task.split()[:-1])
+            self.old_task_todo = task_name
             self.name_todo.setText(task_name)
             rdr = self.cur.execute("""SELECT name, crit1, crit2, crit3, crit4, crit5, description FROM todo
                                     WHERE name = ?""", (task_name,)).fetchone()
@@ -847,6 +912,7 @@ class OmniTracker(QMainWindow):
         elif 'd' in tool_type:
             self.open('d')
             self.name_diary.setText(task)
+            self.old_task_diary = task
 
             rdr = self.cur.execute('''SELECT name, days_of_week, description FROM diary 
                                         WHERE name = ?''', (task,)).fetchone()
@@ -868,10 +934,12 @@ class OmniTracker(QMainWindow):
 
         elif 'sch' in tool_type:
             self.open('sch')
-            n_task = ' '.join(task.split()[:-2])  # имя задачи
-            self.name_schedule.setText(n_task)
+            task_name = ' '.join(task.split()[:-2])  # имя задачи
+            self.old_task_schedule = task_name
+
+            self.name_schedule.setText(task_name)
             rdr = self.cur.execute("""SELECT name, date, time, crit1, crit2, crit3, crit4, crit5, description
-             FROM schedule WHERE name = ?""", (n_task,)).fetchone()
+             FROM schedule WHERE name = ?""", (task_name,)).fetchone()
             self.calendarWidget.setSelectedDate(QDate.fromString(rdr[1], 'dd-MM-yyyy'))
             self.timeEdit.setTime(QTime.fromString(rdr[2], 'HH:mm'))
             for crit, num in zip(self.crits, rdr[3:8]):
@@ -1048,7 +1116,6 @@ class OmniTracker(QMainWindow):
         self.cur.execute('UPDATE settings'
                          ' SET is_crits_on = ?, is_quotes_on = ?, is_graph_on = ?',
                          (is_crits_on, is_quotes_on, is_graph_on))
-        self.status.setText(f'Настройки изменены!')
         self.con.commit()
         self.current_settings = self.cur.execute('SELECT * FROM settings').fetchone()
         self.open('se')
@@ -1121,7 +1188,6 @@ class OmniTracker(QMainWindow):
             self.cur.execute('UPDATE criterions SET min = ?, max = ? WHERE name = ?',
                              (min_crit, max_crit, name_crit))
         self.refresh_criterion_sorting()
-        self.status.setText(f'Критерий {name_crit} добавлен!')
         self.name_crit.clear()
         self.min_crit.clear()
         self.max_crit.clear()
@@ -1163,7 +1229,6 @@ class OmniTracker(QMainWindow):
                 'DELETE FROM criterions WHERE name = ?',
                 (crit_name,)
             )
-        self.status.setText(f'Критерий {crit_name} удалён!')
         self.name_crit.clear()
         self.min_crit.clear()
         self.max_crit.clear()
@@ -1231,7 +1296,6 @@ class OmniTracker(QMainWindow):
             return
         if not self.quotes_redact.currentItem():  # добавление
             self.cur.execute("INSERT INTO phylosophy(quote) VALUES(?)", (self.new_quote.toPlainText(),))
-            self.status.setText(f'Цитата {self.new_quote.toPlainText()[10:]}... добавлена!')
         else:  # изменение
             num = self.quotes_redact.currentItem().text().split()[0].strip('.')
             name = ' '.join(self.quotes_redact.currentItem().text().strip(' .').split()[1:])
@@ -1242,7 +1306,6 @@ class OmniTracker(QMainWindow):
             self.cur.execute("UPDATE phylosophy SET quote = ? "
                              "WHERE quote LIKE (SELECT quote FROM phylosophy WHERE quote LIKE ? || '%')",
                              (self.new_quote.toPlainText(), name))
-            self.status.setText(f'Цитата {name[10:]}... изменена на {self.new_quote.toPlainText()[10:]}...!')
         nr = self.cur.execute('SELECT quote FROM phylosophy ORDER BY random() LIMIT 1').fetchone()
         r = ''.join(nr) if nr else ''
         self.phylosophy_browser.setHtml(f'<div style="text-align: center;"><h1>{r}</h1></div>')
@@ -1263,7 +1326,6 @@ class OmniTracker(QMainWindow):
             return
         self.cur.execute("DELETE FROM phylosophy WHERE quote LIKE ? || '%'",
                          (name,))
-        self.status.setText(f'Цитата {name[10:]}... удалена!')
         self.open('se3')
         self.new_quote.clear()
         self.con.commit()
