@@ -9,6 +9,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from instruments import Todo, Diary, Schedule, Settings
 from sql_database import SQLManager
 
+
 class OmniTracker(QMainWindow):
     """Класс, выполняющий функционал приложения"""
 
@@ -252,7 +253,6 @@ class OmniTracker(QMainWindow):
 
                 for t in diary_tasks:  # задачи из ежедневника
                     task = Diary(*t)
-                    print(task)
                     # проверяем на то, что сегодня -- тот день недели, в которую должна высвечиваться задача
                     if self.today_weekday in task.days_of_week and task.date_of_complete != self.qtoday:
                         self.today_list.addItem(task.name)
@@ -424,7 +424,7 @@ class OmniTracker(QMainWindow):
                         return
                 self.cur.execute("""INSERT INTO todo(name, description) VALUES(?, ?)""",
                                  (task.name, task.description))
-        except sqlite3.IntegrityError:
+        except sqlite3.IntegrityError as e:
             if self.current_settings.is_crits_on:
                 answer = QMessageBox.question(self, 'Добавление',
                                               f'Задача с именем {task.name} уже существует.'
@@ -435,7 +435,8 @@ class OmniTracker(QMainWindow):
                     return
                 self.cur.execute("""UPDATE todo 
                 SET crit1 = ?, crit2 = ?, crit3 = ?, crit4 = ?, crit5 = ?, summa = ?, description = ? WHERE name = ?""",
-                 (task.crit1, task.crit2, task.crit3, task.crit4, task.crit5, task.summa, task.description, task.name))
+                                 (task.crit1, task.crit2, task.crit3, task.crit4, task.crit5, task.summa,
+                                  task.description, task.name))
             else:
                 self.cur.execute("""UPDATE todo SET description = ? WHERE name = ?""",
                                  (task.description, task.name))
@@ -565,7 +566,8 @@ class OmniTracker(QMainWindow):
                 self.cur.execute(
                     """INSERT INTO schedule(name, date, time, crit1, crit2, crit3, crit4, crit5, summa, description)
         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (task.name, task.date, task.time,
-                            task.crit1, task.crit2, task.crit3, task.crit4, task.crit5, task.summa, task.description))
+                                                  task.crit1, task.crit2, task.crit3, task.crit4, task.crit5,
+                                                  task.summa, task.description))
 
             else:
                 task = Schedule(self.name_schedule.text(), date, time, descr)
@@ -590,11 +592,12 @@ class OmniTracker(QMainWindow):
                     return
                 self.cur.execute("""UPDATE schedule SET date = ?, time = ?, 
                 crit1 = ?, crit2 = ?, crit3 = ?, crit4 = ?, crit5 = ?, summa = ?, description = ? WHERE name = ?""",
-                        (task.date, task.time, task.crit1, task.crit2, task.crit3, task.crit4, task.crit5, task.summa,
-                            task.description, task.name))
+                                 (task.date, task.time, task.crit1, task.crit2, task.crit3, task.crit4, task.crit5,
+                                  task.summa,
+                                  task.description, task.name))
             else:
                 self.cur.execute("""UPDATE schedule SET date = ?, time = ?, description = ? WHERE name = ?""",
-                                 (task.date, task.time, task.description , task.name))
+                                 (task.date, task.time, task.description, task.name))
         except ValueError:
             QMessageBox.warning(self, 'Ошибка ввода', 'Критерии должны содержать целые числа!')
             return
@@ -932,6 +935,7 @@ class OmniTracker(QMainWindow):
         elif tool_type == 'sch':
             self.exist_tasks_schedule.setCurrentItem(None)
             self.old_task_schedule = None
+
     # ---------------------------------------Работа с задачами---------------------------------------
 
     def delete_tasks(self, tool_type):
@@ -1144,7 +1148,7 @@ class OmniTracker(QMainWindow):
                 if task_date.isValid() and task_date < QDate.currentDate():
                     schedule_points //= 2
                     QMessageBox.information(self, 'Выполнение', f'Задача просрочила свой дедлайн.'
-                                                        f' За неё вы получили вдвое меньше очков: {schedule_points}')
+                                                                f' За неё вы получили вдвое меньше очков: {schedule_points}')
                 days = self.cur.execute("SELECT date FROM results").fetchall()
                 in_results = False
                 for i in days:

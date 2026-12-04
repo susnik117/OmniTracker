@@ -1904,9 +1904,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <widget class="QPushButton" name="normal_to_plus_todo">
      <property name="geometry">
       <rect>
-       <x>607</x>
+       <x>609</x>
        <y>20</y>
-       <width>93</width>
+       <width>91</width>
        <height>41</height>
       </rect>
      </property>
@@ -2214,9 +2214,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <widget class="QPushButton" name="normal_to_plus_diary">
      <property name="geometry">
       <rect>
-       <x>607</x>
+       <x>609</x>
        <y>20</y>
-       <width>93</width>
+       <width>91</width>
        <height>41</height>
       </rect>
      </property>
@@ -2645,7 +2645,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <rect>
        <x>610</x>
        <y>21</y>
-       <width>93</width>
+       <width>91</width>
        <height>41</height>
       </rect>
      </property>
