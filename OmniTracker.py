@@ -908,11 +908,13 @@ class OmniTracker(QMainWindow):
                 self.show_tasks('t2')
 
         elif 'd' in tool_type:
-            task_name = ' '.join(self.exist_tasks_diary.currentItem().text().split()[:-1]) if tool_type == 'd' \
-                else ' '.join(self.tasks_diary.currentItem().text().split()[:-1])
-            if task_name is None:
+            task = self.exist_tasks_diary.currentItem() if tool_type == 'd' \
+                else self.tasks_diary.currentItem()
+            if task is None:
                 QMessageBox.warning(self, 'Удаление', 'Задача не выбрана!')
                 return
+            task_name = ' '.join(task.text().split()[:-1]) if tool_type == 'd' \
+                else ' '.join(task.text().split()[:-1])
             reply = QMessageBox.question(self, 'Удаление', f'Вы точно хотите удалить задачу {task_name}?',
                                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if reply != QMessageBox.StandardButton.Yes:
