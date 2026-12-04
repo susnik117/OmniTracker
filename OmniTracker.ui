@@ -272,24 +272,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <string>Имя задачи:</string>
      </property>
     </widget>
-    <widget class="QPushButton" name="addbtn_todo">
-     <property name="geometry">
-      <rect>
-       <x>50</x>
-       <y>520</y>
-       <width>191</width>
-       <height>61</height>
-      </rect>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>20</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>ДОБАВИТЬ</string>
-     </property>
-    </widget>
     <widget class="QCheckBox" name="cb_todo">
      <property name="geometry">
       <rect>
@@ -432,12 +414,50 @@ li.checked::marker { content: &quot;\2612&quot;; }
        <string>Удалить</string>
       </property>
      </widget>
+     <widget class="QPushButton" name="addbtn_todo">
+      <property name="geometry">
+       <rect>
+        <x>3</x>
+        <y>397</y>
+        <width>175</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>20</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>ДОБАВИТЬ</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="clear_btn_todo">
+      <property name="geometry">
+       <rect>
+        <x>3</x>
+        <y>448</y>
+        <width>175</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>11</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Очистить поля ввода</string>
+      </property>
+     </widget>
      <zorder>exist_tasks_todo</zorder>
      <zorder>diarybtn_todo</zorder>
      <zorder>schedulebtn_todo</zorder>
      <zorder>tasks_criterions_todo</zorder>
      <zorder>delbtn_todo</zorder>
      <zorder>todobtn_todo</zorder>
+     <zorder>addbtn_todo</zorder>
+     <zorder>clear_btn_todo</zorder>
     </widget>
     <widget class="QPushButton" name="pushButton">
      <property name="geometry">
@@ -496,7 +516,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <zorder>listView_4</zorder>
     <zorder>label</zorder>
     <zorder>label_2</zorder>
-    <zorder>addbtn_todo</zorder>
     <zorder>cb_todo</zorder>
     <zorder>name_todo</zorder>
     <zorder>exsisting_tasks</zorder>
@@ -551,24 +570,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
      </property>
      <property name="text">
       <string>Выбрать уже существующую задачу</string>
-     </property>
-    </widget>
-    <widget class="QPushButton" name="addbtn_diary">
-     <property name="geometry">
-      <rect>
-       <x>50</x>
-       <y>520</y>
-       <width>191</width>
-       <height>61</height>
-      </rect>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>20</pointsize>
-      </font>
-     </property>
-     <property name="text">
-      <string>ДОБАВИТЬ</string>
      </property>
     </widget>
     <widget class="QLabel" name="label_4">
@@ -883,12 +884,50 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </rect>
       </property>
      </widget>
+     <widget class="QPushButton" name="clear_btn_diary">
+      <property name="geometry">
+       <rect>
+        <x>3</x>
+        <y>448</y>
+        <width>175</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>11</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Очистить поля ввода</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="addbtn_diary">
+      <property name="geometry">
+       <rect>
+        <x>3</x>
+        <y>397</y>
+        <width>175</width>
+        <height>51</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>20</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>ДОБАВИТЬ</string>
+      </property>
+     </widget>
      <zorder>exist_tasks_diary</zorder>
      <zorder>delbtn_diary</zorder>
      <zorder>schedulebtn_diary</zorder>
      <zorder>tasks_days_diary</zorder>
      <zorder>todobtn_diary</zorder>
      <zorder>diarybtn_diary</zorder>
+     <zorder>clear_btn_diary</zorder>
+     <zorder>addbtn_diary</zorder>
     </widget>
     <widget class="QLabel" name="label_9">
      <property name="geometry">
@@ -921,7 +960,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <zorder>listView_5</zorder>
     <zorder>label_3</zorder>
     <zorder>cb_diary</zorder>
-    <zorder>addbtn_diary</zorder>
     <zorder>label_4</zorder>
     <zorder>name_diary</zorder>
     <zorder>pushButton_3</zorder>
@@ -1087,15 +1125,15 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <widget class="QPushButton" name="addbtn_schedule">
       <property name="geometry">
        <rect>
-        <x>11</x>
-        <y>410</y>
-        <width>161</width>
+        <x>3</x>
+        <y>367</y>
+        <width>175</width>
         <height>51</height>
        </rect>
       </property>
       <property name="font">
        <font>
-        <pointsize>18</pointsize>
+        <pointsize>20</pointsize>
        </font>
       </property>
       <property name="text">
@@ -1151,14 +1189,37 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <widget class="QPushButton" name="color_for_day">
       <property name="geometry">
        <rect>
-        <x>6</x>
-        <y>465</y>
-        <width>171</width>
-        <height>24</height>
+        <x>3</x>
+        <y>449</y>
+        <width>174</width>
+        <height>31</height>
        </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>11</pointsize>
+       </font>
       </property>
       <property name="text">
        <string>Выбрать цвет дня</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="clear_btn_schedule">
+      <property name="geometry">
+       <rect>
+        <x>3</x>
+        <y>418</y>
+        <width>174</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>11</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Очистить поля ввода</string>
       </property>
      </widget>
      <zorder>exist_tasks_schedule</zorder>
@@ -1171,6 +1232,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <zorder>timeEdit</zorder>
      <zorder>delbtn_schedule</zorder>
      <zorder>color_for_day</zorder>
+     <zorder>clear_btn_schedule</zorder>
     </widget>
     <widget class="QLabel" name="label_22">
      <property name="geometry">
@@ -1452,7 +1514,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
       </font>
      </property>
      <property name="text">
-      <string>Чтобы изменения всптупили в силу, нужно перезапустить OmniTracker</string>
+      <string>Чтобы изменения вступили в силу, нужно перезапустить OmniTracker</string>
      </property>
     </widget>
    </widget>
@@ -1576,9 +1638,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <property name="geometry">
        <rect>
         <x>12</x>
-        <y>150</y>
+        <y>220</y>
         <width>165</width>
-        <height>201</height>
+        <height>161</height>
        </rect>
       </property>
      </widget>
@@ -1602,7 +1664,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <property name="geometry">
       <rect>
        <x>623</x>
-       <y>446</y>
+       <y>447</y>
        <width>161</width>
        <height>31</height>
       </rect>
@@ -2017,9 +2079,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>150</y>
+        <y>190</y>
         <width>165</width>
-        <height>201</height>
+        <height>161</height>
        </rect>
       </property>
      </widget>
@@ -2272,9 +2334,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>150</y>
+        <y>220</y>
         <width>165</width>
-        <height>201</height>
+        <height>161</height>
        </rect>
       </property>
      </widget>
@@ -2571,7 +2633,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="clear_crits">
+       <widget class="QPushButton" name="clear_crits_btn">
         <property name="font">
          <font>
           <pointsize>10</pointsize>
