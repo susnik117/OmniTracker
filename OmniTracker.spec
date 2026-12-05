@@ -2,7 +2,7 @@
 
 
 a = Analysis(
-    ['OmniTracker.py'],
+    ['main.py'],
     pathex=[],
     binaries=[],
     datas=[],
