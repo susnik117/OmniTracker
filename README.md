@@ -10,7 +10,6 @@ OmniTracker — настольное приложение для управле�
 - Локальное хранение данных в базе SQLite
 - Графический интерфейс на PyQt6
 - Построение графиков и статистики с помощью matplotlib
-- Сборка приложения в исполняемый файл через PyInstaller
 
 ## Используемые технологии
 
@@ -18,7 +17,7 @@ OmniTracker — настольное приложение для управле�
 - PyQt6
 - SQLite
 - matplotlib
-- PyInstaller
+- PyInstaller 
 
 ## Установка и использование
 
@@ -29,9 +28,12 @@ OmniTracker — настольное приложение для управле�
 ## Структура проекта
 
 OmniTracker/
-- OmniTracker.py       # Основной код приложения
-- OmniTracker.ui       # Файл интерфейса PyQt6
-- OmniTracker.exe      # exe-шник, исполняемый файл
-- tasks.sql            # SQL-скрипт для базы данных
-- requirements.txt     # Зависимости проекта
+- main.py -- Основной код приложения
+- OmniTracker.py -- функционал и логика
+- instruments.py -- файл с классами инструментами
+- sql_database -- файл для управления базой данных
+- OmniTracker.ui -- Файл интерфейса PyQt6
+- OmniTracker.exe -- exe-шник, исполняемый файл
+- tasks.sql -- SQL-скрипт для базы данных
+- requirements.txt -- Зависимости проекта
 - README.md
